@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Registration API</title>
+</head>
+<body>
+    <h1>Test Registration Form</h1>
+    <form id="testForm">
+        <input type="text" id="name" placeholder="Name" value="Test User" required><br><br>
+        <input type="email" id="email" placeholder="Email" value="test@example.com" required><br><br>
+        <input type="password" id="password" placeholder="Password" value="Password123!" required><br><br>
+        <input type="password" id="password_confirmation" placeholder="Confirm Password" value="Password123!" required><br><br>
+        <button type="submit">Register</button>
+    </form>
+    <div id="result"></div>
+
+    <script>
+        document.getElementById('testForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value,
+                password_confirmation: document.getElementById('password_confirmation').value
+            };
+            
+            console.log('Sending data:', formData);
+            
+            try {
+                // First get CSRF token
+                const csrfResponse = await fetch('http://127.0.0.1:8000/sanctum/csrf-cookie', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+                
+                console.log('CSRF response:', csrfResponse.status);
+                
+                // Then register
+                const response = await fetch('http://127.0.0.1:8000/api/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                console.log('Response:', response.status, data);
+                
+                document.getElementById('result').innerHTML = 
+                    `<h3>Response (${response.status}):</h3><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                    
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('result').innerHTML = 
+                    `<h3>Error:</h3><pre>${error.message}</pre>`;
+            }
+        });
+    </script>
+</body>
+</html>

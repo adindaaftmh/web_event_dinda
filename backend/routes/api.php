@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\EventController;
 use App\Http\Controllers\Api\RegistrationController;
 use App\Http\Controllers\Api\AttendanceController;
 
+
 /*
 |--------------------------------------------------------------------------
 | API Routes
